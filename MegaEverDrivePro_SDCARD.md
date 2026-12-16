@@ -31,6 +31,11 @@ BootCamp's `sdcard/` kit (ares only, 27 Oct 2026); `[OL-EDCD]` is OpenLara CD32X
 | Writes to PSRAM and bank 31 from the 68000 are gated by `W` (`wr_on`); **the MCU's own writes are not** (they come in on the DMA bus, which `mem_ctrl` switches in front of the mapper) | krikzz RTL | `map_ssf.sv:32-45`, `lib_base/var.sv:19-23` |
 | The register writes reach the cart with the 32X on **only with RV = 1** | console, 25 Oct | docs/12 ("writing the mapper with RV = 0 left the EverDrive write-protected") |
 | **The menu loads a `.32X` of 14 MB into the PSRAM whole** (banks 0-27, linearly, file offset = physical address), 32X attached | console, 31 Oct | BootCamp `edpack/`, 0 bad words, 68000 and both SH2s |
+| **The MCU registers at `0xA130D0` answer the 68000 through the 32X with RV = 1** (SYSSTAT `55A0`/`55A8`, the strobe toggling each read; FIFOSTAT `C000`; TIMER 200 ms in 12 vblanks). **With RV = 0 they do not** (open-bus values, the timer still) | console, 16 Dec | BootCamp `edsd/`, runs 5D16-5D19 |
+| The MCU answers its commands (status `A5xx` - the low byte is the *previous* command's result, at the start the menu's: `05`); `DIR_LD "/"` 0; **`CMD_ROM_PATH` (0x31) gets no reply** on this firmware | console, 16 Dec | `edsd/` |
+| **`CMD_F_FRD_MEM`, the card into the PSRAM: 2 MB in 404 ms = ~5,000 KB/s**; one 32 KB copy 7 ms, 128 KB 26 ms (under ~1 ms per command); FCI address = bank x 0x80000; `W` off is fine; the data right for the 68000 and both SH2s | console, 16 Dec | `edsd/` tests 4, 8 |
+| **`CMD_F_FRD`, the card through the FIFO into 68000 RAM, 512 B a command: 157 KB/s** (RV = 1 only inside each block) | console, 16 Dec | `edsd/` test 5 |
+| **An SH2 cart read during an MCU copy is wrong - every one** (43,904 of 43,904; `D0D0` seen) **even with RV = 0**; the copy itself is not harmed. The same reads with no copy: 0 wrong of 43,008 | console, 16 Dec | `edsd/` test 6 and its control |
 
 So, for a CD32X game started from `EDCD_<GAME>.32X`: the game, its packs and its "resident" data are
 copied from the CD into PSRAM at **every** launch (the menu wiped them), and the saves live in bank 31
