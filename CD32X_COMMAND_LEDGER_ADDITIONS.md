@@ -132,10 +132,11 @@ move OpenJazz to MD 38-41 was not carried out: OpenJazz REV kept 37-40.
 | **103** | **BootCamp stack, `TPSG=1`: the PC Engine's PSG played by the PCM chip** - COMM2 = 1 on (COMM8L = the 68000 address of the cart core's PSG write ring) / 0 off; reply COMM12 = 1; the Sub-CPU then reads the ring every pass through `READ_32X_32` and drives PCM channels 0-5 (Sapphire CD32X, section 36) |
 | **104** | **BootCamp stack, `CDFADE=1`: the CD music's volume set or faded** - COMM2 = the volume to go to, 0-0x400 (full); COMM8 = the slope, 0 = at once (BIOS FDRSET), else a step at each of the BIOS's drive interrupts, 75 a second (FDRCHG); no reply (Dracula X CD32X, section 38) |
 | **105** | **OutRun CD32X, `MDP=1` (a merge into the build's copy of the stack, `tools/merge_mdp.py`): an MD+ command to the Mega EverDrive PRO** - COMM2 = the command (0x11tt track tt once, 0x12tt repeating, 0x1300 stop); the 68000 writes CD54, 0000, command at cart 0x03F7FA with RV = 1; reply COMM12 = 0x4D50, 0 without `MODE1` (section 40) |
+| **106** | **OutRun CD32X, `tools/merge_nocd.py` (a merge into the build's copy; the 68000 program that runs without a Sega CD only): two players over the link cable** at controller port 2 - COMM0's high byte = the part: 0 / 1 = COMM2, 8, 10, 12 this console's words 0-3 / 4-7, the other's last ones back in the same registers; 2 = COMM2 off / player 1 / player 2; 3 = the counts (section 41) |
 
-**Free on this stack (3 Nov 2026: 100 went to `ZCHUNK`, section 27; 99 went to `TILEP`, section 25; 79 went to `FBVDP`, section 24; 84 and 90 to `traytest/` on 2 Nov, section 22):** 39-43, 49, 55, **83, 85-89, 92-98, 106 and up (105: MD+, section 40, 23 Nov 2026)** (76 / 77 are the `sdcard/` kit's since 13 Nov, section 18; 104 went to `CDFADE`, section 38, 12 Nov; 103 went to `TPSG`, section 36, 12 Nov; 102 went to `USBLOG`, section 34; 81 went to `CDPAUSE`, section 31; 91 went to `CDRING`, section 29; 101 to `FBCART`, section 30) (78 went to `VSPLIT` on 31 Oct,
+**Free on this stack (3 Nov 2026: 100 went to `ZCHUNK`, section 27; 99 went to `TILEP`, section 25; 79 went to `FBVDP`, section 24; 84 and 90 to `traytest/` on 2 Nov, section 22):** 39-43, 49, 55, **83, 85-89, 92-98, 107 and up (106: the link cable, section 41, 29 Dec 2026; 105: MD+, section 40, 23 Nov 2026)** (76 / 77 are the `sdcard/` kit's since 13 Nov, section 18; 104 went to `CDFADE`, section 38, 12 Nov; 103 went to `TPSG`, section 36, 12 Nov; 102 went to `USBLOG`, section 34; 81 went to `CDPAUSE`, section 31; 91 went to `CDRING`, section 29; 101 to `FBCART`, section 30) (78 went to `VSPLIT` on 31 Oct,
 section 21; 76 / 77 are the ones section 18 asks `sdcard/` to move to). Free on every stack (this one, Kobo,
-OpenTyrian): **83, 85-89, 92-98, 106 and up** (76 / 77: the `sdcard/` kit's, in use since 13 Nov 2026, section 18; 104: `CDFADE`, section 38; 103: `TPSG`, section 36; 102: `USBLOG`, section 34; 81: `CDPAUSE`, section 31; 82: Jumping Flash, section 32, 7 Nov 2026). The old line "69 and up" was behind the code by eight numbers
+OpenTyrian): **83, 85-89, 92-98, 107 and up** (76 / 77: the `sdcard/` kit's, in use since 13 Nov 2026, section 18; 104: `CDFADE`, section 38; 103: `TPSG`, section 36; 102: `USBLOG`, section 34; 81: `CDPAUSE`, section 31; 82: Jumping Flash, section 32, 7 Nov 2026). The old line "69 and up" was behind the code by eight numbers
 (69-75: OpenJazz REV, SuperTux, Rayman, `sdcard/`); BootCamp docs/03 had it right (72-79, 81+) until
 Rayman and `sdcard/` took 72-75 on 26-27 Oct.
 
@@ -1863,3 +1864,13 @@ Lost without the Sega CD: its PCM chip (command 48's effect number is dropped), 
 (the EverDrive's save bank instead). ares_android models both (`--machine 32x --game <launcher> --ramcart-type
 everdrive`; MD+'s registers with a `.cue` beside the launcher or `ARES_MDPLUS=1`, no sound).
 
+## 41. LINK-1 (OutRun CD32X, 29 Dec 2026): command 106, two consoles over the link cable (merged into a build's copy; the stack untouched)
+
+**Owner:** OutRun CD32X V39 (branch `link-2p`, docs/LINK_CABLE.md), at the owner's request. **Ares only when written**
+(two emulated consoles, ares_android branch `linkcable`). Only in the 68000 program of `tools/merge_nocd.py` (section 40's
+"without a Sega CD"): the stack's listener does not have it.
+
+The cable and its signals are D32XR's system link (Chilly Willy): port 2, D0-D3 straight, TR to the other's TH.
+16 bytes each way, polled, no interrupts; player 1's console begins, so only one side drives the data lines at a time;
+each wait ends after 0.7 ms. State at 0xFFB000 (work RAM). The SH2 sends part 0 then part 1 once a tick; the 68000 does
+the exchange between commands (player 2's answers whenever player 1's calls). COMM8, 10 and 12 are used both ways.
