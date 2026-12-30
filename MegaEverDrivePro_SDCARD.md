@@ -35,7 +35,7 @@ BootCamp's `sdcard/` kit (ares only, 27 Oct 2026); `[OL-EDCD]` is OpenLara CD32X
 | The MCU answers its commands (status `A5xx` - the low byte is the *previous* command's result, at the start the menu's: `05`); `DIR_LD "/"` 0; **`CMD_ROM_PATH` (0x31) gets no reply** on this firmware | console, 16 Dec | `edsd/` |
 | **`CMD_F_FRD_MEM`, the card into the PSRAM: 2 MB in 404 ms = ~5,000 KB/s**; one 32 KB copy 7 ms, 128 KB 26 ms (under ~1 ms per command); FCI address = bank x 0x80000; `W` off is fine; the data right for the 68000 and both SH2s | console, 16 Dec | `edsd/` tests 4, 8 |
 | **`CMD_F_FRD`, the card through the FIFO into 68000 RAM, 512 B a command: 157 KB/s** (RV = 1 only inside each block) | console, 16 Dec | `edsd/` test 5 |
-| **An SH2 cart read during an MCU copy is wrong - every one** (43,904 of 43,904; `D0D0` seen) **even with RV = 0**; the copy itself is not harmed. The same reads with no copy: 0 wrong of 43,008 | console, 16 Dec | `edsd/` test 6 and its control |
+| **An SH2 cart read during an MCU copy into the same 8 MB chip is wrong - every one** (from the other chip none: 0 of 140,352 while 2 MB went into banks 16-19, console, 29 Dec 2026, SDCard-DeepStorage `writeprobe/` run 5E32) (43,904 of 43,904; `D0D0` seen) **even with RV = 0**; the copy itself is not harmed. The same reads with no copy: 0 wrong of 43,008 | console, 16 Dec | `edsd/` test 6 and its control |
 
 So, for a CD32X game started from `EDCD_<GAME>.32X`: the game, its packs and its "resident" data are
 copied from the CD into PSRAM at **every** launch (the menu wiped them), and the saves live in bank 31
